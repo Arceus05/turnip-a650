@@ -1,0 +1,26 @@
+# Put this file at .github/workflows/build-turnip.yml in a GitHub repo
+# (together with build-turnip-a650.sh in the repo root), then run it from the Actions tab.
+name: Build Turnip A650
+on:
+  workflow_dispatch:
+    inputs:
+      mesa_ref:
+        description: "Mesa branch/tag/commit"
+        default: "main"
+      lto:
+        description: "Thin LTO (1 = on)"
+        default: "0"
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build
+        env:
+          MESA_REF: ${{ inputs.mesa_ref }}
+          LTO: ${{ inputs.lto }}
+        run: bash build-turnip-a650.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: turnip-a650
+          path: out/*.zip
