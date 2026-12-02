@@ -27,10 +27,19 @@ mkdir -p "$WORK" "$OUT"
 echo "==> Host dependencies"
 if command -v apt-get >/dev/null; then
   sudo apt-get update -y
-  sudo apt-get install -y git curl unzip zip meson ninja-build pkg-config \
-    python3 python3-pip python3-mako python3-yaml python3-ply \
+  sudo apt-get install -y git curl unzip zip ninja-build pkg-config \
+    python3 python3-pip python3-venv \
     glslang-tools bison flex cmake
 fi
+
+# Ubuntu's apt Meson is too old for Mesa main (needs >= 1.7.0), so use a venv.
+echo "==> Python venv with new Meson"
+python3 -m venv "$WORK/venv"
+# shellcheck disable=SC1091
+source "$WORK/venv/bin/activate"
+pip install --upgrade pip
+pip install "meson>=1.7.0" mako pyyaml ply packaging
+meson --version
 
 echo "==> Android NDK $NDK_VER"
 NDK="$WORK/android-ndk-$NDK_VER"
