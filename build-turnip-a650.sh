@@ -62,6 +62,7 @@ git -C "$SRC" checkout -q -f FETCH_HEAD
 # Tuned for A77 but safe on the A55 little cores too.
 CPU_FLAGS="-march=armv8.2-a+fp16+dotprod -mtune=cortex-a77"
 
+# NDK clang treats C++ narrowing as an error; Mesa main only builds cleanly with GCC-style leniency.
 echo "==> Cross file"
 cat > "$WORK/android-aarch64.txt" <<EOF
 [binaries]
@@ -81,7 +82,7 @@ endian = 'little'
 
 [built-in options]
 c_args = ['-O3', '-fno-semantic-interposition', '$(echo $CPU_FLAGS | sed "s/ /', '/g")']
-cpp_args = ['-O3', '-fno-semantic-interposition', '$(echo $CPU_FLAGS | sed "s/ /', '/g")']
+cpp_args = ['-O3', '-fno-semantic-interposition', '-Wno-c++11-narrowing', '$(echo $CPU_FLAGS | sed "s/ /', '/g")']
 EOF
 
 echo "==> Configure"
